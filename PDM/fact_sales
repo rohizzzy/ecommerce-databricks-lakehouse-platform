@@ -1,0 +1,126 @@
+BR1 – ECOMMERCE ORDER AND REVENUE INTELLIGENCE
+
+Fact Table: fact_sales
+
+Grain:
+One row per order item / order line.
+
+Base Source:
+order_items
+
+Purpose:
+Capture sales at order-line level and support revenue analysis across sales, discounts, cancellations, returns, taxes and shipping.
+
+FACT_SALES COLUMNS
+
+Keys:
+- sales_key
+- order_item_id
+- order_id
+- product_key
+- customer_key
+- warehouse_key
+- date_key
+
+Quantity Measures:
+- quantity
+- cancelled_quantity
+- returned_quantity
+
+Sales Measures:
+- unit_price
+- gross_amount
+- discount_amount
+- tax_amount
+- shipping_amount
+- net_amount
+
+
+DIMENSIONS
+
+dim_product
+- product_key
+- product_id
+- sku
+- product_name
+- category_id
+- category_name
+- subcategory_name
+- brand
+
+dim_customer
+- customer_key
+- customer_id
+- customer_email
+
+dim_warehouse
+- warehouse_key
+- warehouse_id
+
+dim_date
+- date_key
+- date
+- day
+- month
+- quarter
+- year
+
+
+CANCELLATION LOGIC
+
+cancelled_quantity is sourced from order_items.
+
+Active quantity can be calculated as:
+
+active_quantity = quantity - cancelled_quantity
+
+
+RETURN LOGIC
+
+returned_quantity is derived from return_items.
+
+For the sales model, received_quantity is used to identify returned merchandise.
+
+returned_quantity = SUM(received_quantity)
+
+
+REVENUE ANALYSIS
+
+Gross Sales:
+SUM(gross_amount)
+
+Discounts:
+SUM(discount_amount)
+
+Taxes:
+SUM(tax_amount)
+
+Cancellation impact:
+Calculated using cancelled_quantity and the applicable unit/line amount.
+
+Return impact:
+Calculated using returned_quantity and the applicable unit/line amount.
+
+Net Revenue:
+Gross sales after applicable discounts, cancellations and returns, according to the defined business rules.
+
+
+REFUNDS
+
+Refunds are sourced from the refunds table.
+
+Refunds represent financial transactions and are not directly joined to fact_sales at raw transaction level because multiple refunds may exist for the same order item.
+
+Refunds are handled separately for financial reconciliation.
+
+
+KEY BUSINESS METRICS
+
+- Gross Sales
+- Net Revenue
+- Units Sold
+- Cancellation Rate
+- Average Order Value (AOV)
+- Total Discounts
+- Total Taxes
+- Total Refunds
